@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page loads code and data only from its own address, and can send data to
+     no other address. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Harry Potter and the Sorcerer’s Stone</title>
+<meta name="description" content="The PC game of 2001 in a browser tab. An unofficial port of the game engine: you supply the disc image of your own copy, and the site holds no file of the game.">
+<meta name="theme-color" content="#0b0715">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-maskable-512.png">
+<link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/eb-garamond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-drop="chooseDisc">
+
+<header class="masthead wrap">
+	<div class="moon" aria-hidden="true"></div>
+	<h1><span class="title-main">Harry Potter</span> <span class="title-rest">and the Sorcerer’s Stone</span></h1>
+	<p class="tagline">The PC game of 2001 runs in this browser tab, from the disc image of your own copy.</p>
+	<p class="unofficial">An unofficial port of the game engine. The site holds no file of the game.</p>
+	<nav aria-label="Sections of the page">
+		<ul class="menu">
+			<li><a href="#play">Play</a></li>
+			<li><a href="#how">How it works</a></li>
+			<li><a href="#controls">Controls</a></li>
+			<li><a href="#changes">Changes</a></li>
+			<li data-phase="idle checking ready copying"><a href="#saves">Saves and options</a></li>
+		</ul>
+	</nav>
+</header>
+
+<main>
+<noscript><p class="wrap">This page needs JavaScript to run the game.</p></noscript>
+
+<div class="wrap">
+<section id="play" class="page play" data-phase="loading unsupported idle checking ready copying stopped error">
+	<p class="notice" role="status" data-if="notice"><span id="notice" data-text="notice.text"></span> <button class="link" data-action="clearNotice">Close</button></p>
+
+	<div data-phase="loading">
+		<h2>One moment</h2>
+		<p>The page examines this browser.</p>
+	</div>
+
+	<div data-phase="unsupported">
+		<h2>This browser cannot run the game</h2>
+		<p>It does not have <strong id="missing" data-text="missing" data-format="list"></strong>.</p>
+		<p>The game needs Chrome or Edge 137, Firefox 153 or Safari 27, or a later version of one of them.</p>
+	</div>
+
+	<div data-phase="idle checking ready copying">
+		<h2 data-phase="idle checking">Insert your disc</h2>
+		<h2 data-phase="copying">The browser makes its copy</h2>
+		<h2 data-phase="ready">The disc is in</h2>
+
+		<input type="file" id="disc" class="visually-hidden" data-file="chooseDisc">
+
+		<div data-phase="idle">
+			<p>Choose the disc image of your own copy of the game: an .iso file, or a .bin, .img or .mdf file. You can also drop the file on this page.</p>
+			<p class="actions"><label for="disc" class="button primary">Choose the disc image</label></p>
+		</div>
+
+		<p data-phase="checking">The page reads the file.</p>
+
+		<p id="problem" class="fault" data-if="discProblem" data-text="discProblem"></p>
+
+		<p data-if="disc"><span id="disc-name" class="disc-name" data-text="disc.name"></span><br>
+			<span data-text="disc.size" data-format="bytes"></span>, disc label <span id="disc-label" data-text="disc.label"></span></p>
+		<p id="disc-stored" data-if="disc.stored">A copy of the disc image is in this browser. The next visit needs no file.</p>
+		<p id="disc-untested" class="fault" data-if="disc !disc.tested">This disc is not the release that the tests used, which is the US release. The game can have faults.</p>
+
+		<div data-phase="copying">
+			<progress id="copy" data-progress="copy"></progress>
+			<p>The page copies the disc image into this browser: <span data-text="copy" data-format="percent"></span></p>
+			<p class="actions"><button id="cancel-copy" class="button" data-action="cancelCopy">Stop the copy</button></p>
+		</div>
+
+		<div data-phase="ready">
+			<p class="fine" data-if="!disc.stored">The browser has no copy of the disc image. The next visit needs the file again.</p>
+			<p class="actions"><button id="start" class="button primary" data-action="start">Start the game</button></p>
+			<p class="actions">
+				<label for="disc" class="button">Use a different file</label>
+				<button id="forget" class="button" data-if="disc.stored" data-action="forgetDisc" data-confirm="Remove the copy of the disc image from this browser? The saves stay.">Remove the copy</button>
+			</p>
+		</div>
+
+		<div data-phase="idle checking">
+			<label class="choice" data-if="canKeep"><input type="checkbox" id="keep" data-setting="keepDisc"> <span>Keep a copy in this browser (approximately 550 MB). The next visit then needs no file.</span></label>
+			<p data-if="!canKeep">This browser gives the page no storage. The game runs, but the saves last only until you close the tab.</p>
+			<p class="fine">The file stays on your device. The page sends it nowhere.</p>
+		</div>
+	</div>
+
+	<div data-phase="stopped">
+		<h2>The game stopped</h2>
+		<p>Your saves are in this browser.</p>
+		<p class="actions"><button id="again" class="button primary" data-action="restart">Back to the start</button></p>
+	</div>
+
+	<div data-phase="error">
+		<h2 id="error-title" data-text="error.title"></h2>
+		<pre id="error-detail" data-text="error.detail"></pre>
+		<p>The log has the text of the engine, the name of your browser and its graphics processor.</p>
+		<p class="actions">
+			<button class="button" data-action="copyLog">Copy the log</button>
+			<button class="button" data-action="saveLog">Save the log</button>
+			<button class="button primary" data-action="restart">Back to the start</button>
+		</p>
+	</div>
+
+	<div class="site-state" data-if="update">
+		<p>A new version of this page is ready.</p>
+		<p class="actions"><button class="button" data-action="applyUpdate">Update the page</button></p>
+	</div>
+	<div class="site-state" data-if="installable">
+		<p>The browser can install this page as an app.</p>
+		<p class="actions"><button class="button" data-action="install">Install</button></p>
+	</div>
+</section>
+</div>
+
+<div class="theater wrap" data-phase="starting running">
+	<div id="stage">
+		<canvas id="canvas" tabindex="0"></canvas>
+		<p class="stage-status" data-phase="starting" data-text="status"></p>
+		<p class="stage-status" data-phase="running" data-if="!drawing">Loading the game</p>
+		<p class="stage-hint" data-phase="running" data-if="drawing mouseFree">Click the game to use the mouse</p>
+		<p class="stage-notice" role="status" data-if="notice"><span data-text="notice.text"></span> <button class="link" data-action="clearNotice">Close</button></p>
+	</div>
+	<div class="bar">
+		<p>Esc opens the book. F5 saves. Enter skips a line of dialogue.</p>
+		<p data-if="settings.showFps"><span id="fps" data-text="fps"></span> frames/s</p>
+		<p data-if="gamepad">Gamepad: <span data-text="gamepad"></span></p>
+		<button id="fullscreen" class="button ghost" data-action="toggleFullscreen">Fullscreen</button>
+	</div>
+</div>
+
+<section id="how" class="notes wrap">
+	<h2>How it works</h2>
+	<ol class="steps">
+		<li><h3>You bring the disc</h3>
+			<p>The page needs the PC CD-ROM of the game from 2001, as a disc image. A disc image is one file with the full content of the disc, for example an .iso file.</p></li>
+		<li><h3>The page reads it here</h3>
+			<p>You choose the file, and the page reads the game from it on your device. The file goes to no server. The page can connect to no address but its own.</p></li>
+		<li><h3>The engine runs in the tab</h3>
+			<p>The game runs on a changed build of SurrealEngine, an open-source engine for games that were made with Unreal Engine 1. The engine uses the data of your disc. The program files of the disc do not run.</p></li>
+		<li><h3>Your saves stay here</h3>
+			<p>The page keeps your saves and settings in the storage of this browser. A backup file moves them to a different browser or computer.</p></li>
+	</ol>
+</section>
+
+<section id="controls" class="notes wrap">
+	<div class="columns">
+		<div>
+			<h2>Controls</h2>
+			<table>
+				<tr><th scope="row">Move</th><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys</td></tr>
+				<tr><th scope="row">Turn</th><td>Mouse</td></tr>
+				<tr><th scope="row">Cast a spell</th><td>Left mouse button</td></tr>
+				<tr><th scope="row">Jump</th><td><kbd>Space</kbd></td></tr>
+				<tr><th scope="row">Open the book</th><td><kbd>Esc</kbd></td></tr>
+				<tr><th scope="row">Save the game</th><td><kbd>F5</kbd></td></tr>
+				<tr><th scope="row">Skip a line of dialogue</th><td><kbd>Enter</kbd></td></tr>
+			</table>
+			<p>The book has the options of the game, and Quit Game ends the session. The original key layout is in the options of this page.</p>
+		</div>
+		<div>
+			<h2>What you need</h2>
+			<ul class="plain">
+				<li>A computer with a keyboard and a mouse. The page has no touch controls.</li>
+				<li>Chrome or Edge 137, Firefox 153 or Safari 27, or a later version of one of them.</li>
+				<li>The disc of the game. The tests used the US release, and the page tells you when your disc is a different one.</li>
+				<li>Approximately 550 MB of free space, if the browser keeps a copy of the disc image.</li>
+				<li>The engine has code for a gamepad. Nobody tested a gamepad in a browser yet.</li>
+			</ul>
+		</div>
+	</div>
+</section>
+
+<section id="changes" class="notes wrap">
+	<div class="columns">
+		<div>
+			<h2>Changes from the original</h2>
+			<p>The engine plays the game as it was released, with these changes.</p>
+			<ul class="plain">
+				<li>You can save at any time. Press F5, or open the book with Esc and click the Save Game gem. The released game saves only at the start of a level and at its save points.</li>
+				<li>Enter ends the line of dialogue that plays in a cutscene, and the cutscene continues with its next line. The same key skips the pickup of a wizard card.</li>
+				<li>The loading screen stays until you press a key or click, for 10 seconds at most. A modern computer loads a level in less than a second, which is too fast to read the screen.</li>
+				<li>Faults that show only at modern frame rates are corrected. One of them made Harry run in place on the chess board.</li>
+				<li>The fire cheats of the developers work. The released game had them switched off.</li>
+			</ul>
+		</div>
+		<div>
+			<h2>Limits</h2>
+			<ul class="plain">
+				<li>The game is in English only.</li>
+				<li>A long session uses more memory with each level. A reload of the page frees the memory, and the saves stay.</li>
+				<li>A disc image in the NRG format does not open, and an image with more than one track does not open.</li>
+			</ul>
+			<h3>Privacy</h3>
+			<p>The page has no account and no tracking. Your disc image, your saves and your settings stay in this browser. GitHub hosts the site and gets the request data that each web host gets.</p>
+		</div>
+	</div>
+</section>
+
+<div class="wrap">
+<section id="saves" class="page desk" data-phase="idle checking ready copying">
+	<h2>Saves and options</h2>
+	<p class="notice" role="status" data-if="notice"><span data-text="notice.text"></span> <button class="link" data-action="clearNotice">Close</button></p>
+	<div class="columns">
+		<div>
+			<h3>Saves</h3>
+			<p data-if="!saves">This browser holds no save of the game.</p>
+			<p data-if="saves">Saves in this browser: <span id="save-count" data-text="saves.length"></span></p>
+			<ul class="save-list" data-list="saves"><template><li>Slot <span data-text="slot"></span>, <span data-text="lastModified" data-format="date"></span>, <span data-text="size" data-format="bytes"></span></li></template></ul>
+			<p class="actions">
+				<button id="export" class="button" data-action="exportSaves">Make a backup file</button>
+				<input type="file" id="import" class="visually-hidden" data-file="importSaves"><label for="import" class="button">Read a backup file</label>
+				<button id="delete-saves" class="button" data-if="saves" data-action="deleteSaves" data-confirm="Remove all the saves from this browser? Only a backup file can bring them back.">Remove the saves</button>
+			</p>
+			<p class="fine">The saves go away when you clear the data of this site in the browser. Make a backup file from time to time.</p>
+			<p class="fine" data-if="storage">The browser estimates the storage in use at this web address: <span data-text="storage.usage" data-format="bytes"></span> of <span data-text="storage.quota" data-format="bytes"></span>.</p>
+		</div>
+		<div>
+			<h3>Options</h3>
+			<fieldset>
+				<legend>Picture</legend>
+				<label class="option"><input type="radio" name="graphics" value="auto" data-setting="graphics"> <span>Automatic: sharp on this display</span></label>
+				<label class="option"><input type="radio" name="graphics" value="fast" data-setting="graphics"> <span>Fast: less sharp, for a slow computer</span></label>
+				<label class="option"><input type="radio" name="graphics" value="best" data-setting="graphics"> <span>Best: sharp, with smooth edges</span></label>
+			</fieldset>
+			<fieldset>
+				<legend>Keys</legend>
+				<label class="option"><input type="radio" name="keys" value="wasd" data-setting="keys"> <span>W, A, S, D and the arrow keys</span></label>
+				<label class="option"><input type="radio" name="keys" value="retail" data-setting="keys"> <span>The original layout, with the arrow keys only</span></label>
+			</fieldset>
+			<label class="option"><input type="checkbox" data-setting="showFps"> <span>Show the frame rate below the game</span></label>
+			<p class="actions">
+				<button id="reset-controls" class="button" data-action="resetControls">Reset the keys</button>
+				<button id="reset-options" class="button" data-action="resetGameOptions">Reset the game options</button>
+			</p>
+			<p class="fine">A different key layout puts the keys that you changed in the game back to their defaults.</p>
+		</div>
+	</div>
+</section>
+</div>
+</main>
+
+<footer>
+	<div class="wrap">
+		<p>This is an unofficial fan project. It has no connection to Warner Bros., Electronic Arts, KnowWonder or J.K. Rowling, and none of them supports it. Harry Potter, its characters and its names are trademarks of Warner Bros. Entertainment Inc.</p>
+		<p>The engine is a changed build of <a href="https://github.com/dpjudas/SurrealEngine" rel="noopener noreferrer">SurrealEngine</a>. The authors of SurrealEngine did not make or examine the changes. <a href="licenses.txt">Licenses of the software, the fonts and the pictures</a>.</p>
+		<p>The moon is a picture from NASA’s Scientific Visualization Studio. The paper is Paper 003 from ambientCG. The fonts are Cinzel and EB Garamond.</p>
+		<p>Build <span data-text="build"></span><span data-if="offline">. The page opens without a network.</span></p>
+	</div>
+</footer>
+
+<dialog id="confirm" class="page">
+	<p id="confirm-text"></p>
+	<p class="actions">
+		<button id="confirm-yes" class="button">Yes</button>
+		<button id="confirm-no" class="button primary" autofocus>No</button>
+	</p>
+</dialog>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

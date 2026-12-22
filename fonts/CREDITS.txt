@@ -1,0 +1,15 @@
+Fonts of this site
+
+cinzel.woff2
+    Cinzel, version 2.000. Copyright 2020 The Cinzel Project Authors
+    (https://github.com/NDISCOVER/Cinzel). SIL Open Font License 1.1: OFL-cinzel.txt.
+
+eb-garamond.woff2
+    EB Garamond, version 1.003. Copyright 2017 The EB Garamond Project Authors
+    (https://github.com/octaviopardo/EBGaramond12). SIL Open Font License 1.1:
+    OFL-ebgaramond.txt.
+
+Each file is a part of the original font: it holds only the characters of this
+site, in the WOFF2 format. The originals are the variable fonts of
+https://github.com/google/fonts (folders ofl/cinzel and ofl/ebgaramond), at the
+commit ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9.

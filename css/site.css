@@ -1,0 +1,614 @@
+/* The look of the public page. DESIGN.md at the top of the repository has the rules:
+   five colors, spacing in steps of 8px, one corner radius, and a short list of the
+   gradients and shadows that are permitted. */
+
+@font-face {
+	font-family: "Cinzel";
+	src: url(../fonts/cinzel.woff2) format("woff2");
+	font-weight: 400 900;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "EB Garamond";
+	src: url(../fonts/eb-garamond.woff2) format("woff2");
+	font-weight: 400 800;
+	font-display: swap;
+}
+
+:root {
+	/* The five colors */
+	--night: #241747;
+	--parchment: #d9d3a2;
+	--ink: #1b160e;
+	--gold: #e0b85c;
+	--ember: #e5463c;
+
+	/* Shades of the five colors */
+	--night-deep: color-mix(in srgb, var(--night) 30%, black);
+	--ember-deep: color-mix(in srgb, var(--ember) 45%, var(--ink));
+	--ember-light: color-mix(in srgb, var(--ember) 85%, white);
+	--pale: color-mix(in srgb, var(--parchment) 72%, var(--night));
+	--rule: color-mix(in srgb, var(--ink) 35%, transparent);
+
+	--radius: 4px;
+	--title: "Cinzel", "Trajan Pro", Georgia, "Times New Roman", serif;
+	--text: "EB Garamond", Garamond, "Iowan Old Style", Georgia, "Times New Roman", serif;
+
+	color-scheme: dark;
+	background: var(--night-deep);
+}
+
+/* ui.js hides an element with this attribute */
+[hidden] { display: none !important; }
+
+/* Before the script runs, the page shows no part that depends on the state */
+:root:not([data-phase]) :is([data-phase], [data-if]) { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+	html { scroll-behavior: smooth; }
+}
+
+body {
+	position: relative;
+	min-height: 100dvh;
+	margin: 0;
+	color: var(--parchment);
+	font: 400 1.1875rem/1.5 var(--text);
+	-webkit-text-size-adjust: 100%;
+}
+
+/* The night sky, behind the full length of the page: violet behind the first
+   page of parchment, as a horizon, and dark behind the text below it. The stars
+   are around the moon and at each side of that page, where no text is. */
+body::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	--star: color-mix(in srgb, var(--parchment) 70%, white);
+	--cloud: color-mix(in srgb, white 7%, transparent);
+	background:
+		radial-gradient(1px 1px at 45.4% 248px, var(--pale) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 84.1% 112px, var(--pale) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 47.7% 104px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(1.5px 1.5px at 31.1% 56px, var(--pale) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 62.9% 216px, var(--pale) 50%, transparent 52%) no-repeat,
+		radial-gradient(1.5px 1.5px at 72.9% 96px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 81.8% 48px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(1.5px 1.5px at 20.3% 136px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 76.7% 176px, var(--pale) 50%, transparent 52%) no-repeat,
+		radial-gradient(1.5px 1.5px at 82.9% 128px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 50.0% 56px, var(--pale) 50%, transparent 52%) no-repeat,
+		radial-gradient(1.5px 1.5px at 28.7% 56px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(1.5px 1.5px at 32.3% 128px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 4.9% 64px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 83.3% 208px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 83.3% 16px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(1.5px 1.5px at 87.6% 832px, var(--pale) 50%, transparent 52%) no-repeat,
+		radial-gradient(1.5px 1.5px at 7.8% 736px, var(--pale) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 4.7% 640px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 9.5% 640px, var(--pale) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 89.1% 920px, var(--pale) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 98.8% 1032px, var(--pale) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 88.4% 848px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 12.7% 936px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(1.5px 1.5px at 5.7% 944px, var(--pale) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 12.9% 744px, var(--pale) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 8.3% 784px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(1px 1px at 3.5% 960px, var(--star) 50%, transparent 52%) no-repeat,
+		radial-gradient(ellipse 70% 32px at 26% 384px, var(--cloud), transparent) no-repeat,
+		radial-gradient(ellipse 60% 24px at 78% 536px, var(--cloud), transparent) no-repeat,
+		radial-gradient(ellipse 90% 40px at 50% 712px, var(--cloud), transparent) no-repeat,
+		linear-gradient(to bottom, var(--night-deep) 0, var(--night) 560px, color-mix(in srgb, var(--night) 84%, white) 800px, var(--night-deep) 1160px);
+}
+
+/* While the game runs, the page is dark and shows the game and nothing else */
+:root:is([data-phase="starting"], [data-phase="running"]) body::before { display: none; }
+
+a { color: inherit; text-underline-offset: 0.15em; }
+a:hover, a:focus-visible { color: var(--ember-light); }
+
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.page :focus-visible { outline-color: var(--ink); }
+
+h1, h2, h3 { font-family: var(--title); margin: 0; }
+p, ul, ol, table, fieldset { margin: 0 0 16px; }
+ul, ol { padding-left: 24px; }
+strong { font-weight: 600; }
+
+.wrap {
+	width: min(100% - 32px, 1040px);
+	margin-inline: auto;
+}
+
+/* An element for a screen reader and the keyboard, with no picture */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* --- The title --- */
+
+.masthead {
+	padding: 48px 0 32px;
+	text-align: center;
+}
+
+.moon {
+	position: relative;
+	width: clamp(144px, 20vw, 232px);
+	aspect-ratio: 1;
+	margin: 0 auto 24px;
+	background: url(../img/moon.webp) center / contain no-repeat;
+}
+
+/* The glow of the moon */
+.moon::before {
+	content: "";
+	position: absolute;
+	inset: -64%;
+	z-index: -1;
+	background: radial-gradient(closest-side, color-mix(in srgb, white 30%, transparent), color-mix(in srgb, white 8%, transparent) 55%, transparent);
+}
+
+h1 {
+	color: var(--gold);
+	line-height: 1.05;
+	text-shadow: 0 2px 0 var(--night-deep), 0 0 32px color-mix(in srgb, var(--gold) 30%, transparent);
+}
+
+.title-main {
+	display: block;
+	font-weight: 700;
+	font-size: clamp(2.5rem, 9vw, 5.5rem);
+	letter-spacing: 0.04em;
+}
+
+.title-rest {
+	display: block;
+	margin-top: 8px;
+	font-weight: 500;
+	font-size: clamp(1rem, 3.4vw, 2.125rem);
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+}
+
+.tagline {
+	max-width: 40em;
+	margin: 24px auto 0;
+	font-size: 1.3125rem;
+	text-wrap: balance;
+}
+
+.unofficial {
+	margin: 8px auto 0;
+	font-size: 1rem;
+}
+
+/* The menu of the title screen: plain text that goes red below the pointer */
+.menu {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px 32px;
+	margin: 32px 0 0;
+	padding: 0;
+	list-style: none;
+	font-weight: 500;
+}
+
+.menu a { text-decoration: none; }
+.menu a:hover, .menu a:focus-visible { text-decoration: underline; }
+
+/* --- A page of parchment --- */
+
+.page {
+	color: var(--ink);
+	color-scheme: light;
+	background: var(--parchment) url(../img/paper.webp) 0 0 / 512px;
+	background-blend-mode: multiply;
+	border-radius: var(--radius);
+	padding: 32px clamp(24px, 6vw, 64px);
+	/* The worn edge */
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 60%, transparent), inset 0 0 64px color-mix(in srgb, var(--ink) 34%, transparent);
+}
+
+.page a:hover, .page a:focus-visible { color: var(--ember-deep); }
+
+.page h2 {
+	font-weight: 700;
+	font-size: 1.625rem;
+	letter-spacing: 0.06em;
+	text-align: center;
+}
+
+/* A printer's flower below each heading of a page. The second line gives it
+   no name for a screen reader, in the browsers that know that form. */
+.page h2::after {
+	content: "\2766";
+	content: "\2766" / "";
+	display: block;
+	margin: 8px 0 16px;
+	font: 400 1.75rem/1 var(--text);
+	color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+
+.page h3 {
+	margin-bottom: 8px;
+	font-weight: 600;
+	font-size: 1.0625rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.play {
+	max-width: 720px;
+	margin: 0 auto 64px;
+	text-align: center;
+}
+
+.play p { text-wrap: balance; }
+
+.fine { font-size: 1rem; color: color-mix(in srgb, var(--ink) 78%, transparent); }
+.fault { color: var(--ember-deep); font-weight: 500; }
+
+.disc-name { font-weight: 600; overflow-wrap: anywhere; }
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	align-items: center;
+	margin: 24px 0;
+}
+
+.play .actions { justify-content: center; }
+
+.choice {
+	display: flex;
+	gap: 8px;
+	align-items: baseline;
+	justify-content: center;
+	text-align: left;
+}
+
+.site-state {
+	margin: 24px 0 0;
+	padding-top: 16px;
+	border-top: 1px solid var(--rule);
+}
+
+.site-state p { margin-bottom: 8px; }
+
+pre {
+	max-height: 30vh;
+	margin: 0 0 16px;
+	padding: 16px;
+	overflow: auto;
+	text-align: left;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	font: 0.8125rem/1.4 ui-monospace, Menlo, Consolas, monospace;
+	border: 1px solid var(--rule);
+	border-radius: var(--radius);
+}
+
+/* --- Buttons --- */
+
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-height: 48px;
+	padding: 8px 24px;
+	font: 600 0.9375rem/1.2 var(--title);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	text-decoration: none;
+	color: var(--ink);
+	background: none;
+	border: 1px solid var(--ink);
+	border-radius: var(--radius);
+	cursor: pointer;
+}
+
+.button:hover, .button:focus-visible { color: var(--ember-deep); border-color: var(--ember-deep); }
+
+/* The one action that the page wants next */
+.button.primary {
+	min-height: 56px;
+	padding: 8px 32px;
+	font-size: 1.0625rem;
+	color: var(--gold);
+	background: var(--night-deep);
+	border: 2px solid var(--gold);
+}
+
+.button.primary:hover, .button.primary:focus-visible { color: var(--ember); border-color: var(--ember); }
+
+/* On the sky */
+.button.ghost { color: var(--parchment); border-color: var(--pale); }
+.button.ghost:hover, .button.ghost:focus-visible { color: var(--ember-light); border-color: var(--ember-light); }
+
+/* A button that reads as a link */
+.link {
+	padding: 0;
+	font: inherit;
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+
+.link:hover, .link:focus-visible { color: var(--ember-deep); }
+
+/* The file inputs have no picture. Their labels are the buttons, and show the
+   focus of the keyboard. */
+body:has(#disc:focus-visible) label[for="disc"],
+body:has(#import:focus-visible) label[for="import"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+input[type="checkbox"], input[type="radio"] {
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	flex: none;
+	accent-color: var(--ink);
+}
+
+progress {
+	display: block;
+	width: 100%;
+	height: 16px;
+	margin-bottom: 8px;
+	accent-color: var(--ink);
+}
+
+/* --- The game --- */
+
+.theater { padding: 16px 0; }
+
+#stage {
+	position: relative;
+	/* 4 to 3, as the menus of the game. The bar below it stays in view. */
+	width: min(100%, (100dvh - 128px) * 4 / 3);
+	aspect-ratio: 4 / 3;
+	margin: 0 auto;
+	background: black;
+	outline: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
+#stage:fullscreen {
+	width: 100vw;
+	height: 100vh;
+	aspect-ratio: auto;
+	outline: 0;
+}
+
+#canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	outline: none;
+}
+
+/* Text on top of the game. A click goes through it to the game. */
+.stage-status {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	margin: 0;
+	font: 600 1.0625rem var(--title);
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--gold);
+	pointer-events: none;
+}
+
+.stage-hint {
+	position: absolute;
+	left: 50%;
+	bottom: 24px;
+	transform: translateX(-50%);
+	margin: 0;
+	padding: 8px 16px;
+	color: var(--parchment);
+	background: color-mix(in srgb, black 72%, transparent);
+	border-radius: var(--radius);
+	pointer-events: none;
+}
+
+.bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	align-items: center;
+	width: min(100%, (100dvh - 128px) * 4 / 3);
+	margin: 16px auto 0;
+	font-size: 1rem;
+	color: var(--pale);
+}
+
+.bar p { margin: 0; }
+.bar .button { margin-left: auto; }
+
+:root:is([data-phase="starting"], [data-phase="running"]) :is(.masthead, .notes, footer) { display: none; }
+
+/* --- Messages --- */
+
+.notice, .stage-notice {
+	box-sizing: border-box;
+	padding: 16px 24px;
+	text-align: left;
+	color: var(--ink);
+	border: 1px solid var(--ink);
+	border-left-width: 8px;
+	border-radius: var(--radius);
+}
+
+.notice { margin: 0 0 24px; }
+
+.stage-notice {
+	position: absolute;
+	left: 50%;
+	top: 16px;
+	transform: translateX(-50%);
+	width: min(100% - 32px, 640px);
+	margin: 0;
+	background: var(--parchment);
+}
+
+:root:is([data-notice="warning"], [data-notice="error"]) :is(.notice, .stage-notice) { border-color: var(--ember-deep); }
+
+/* A file above the page */
+body[data-dragging]::after {
+	content: "Drop the disc image";
+	position: fixed;
+	inset: 16px;
+	z-index: 20;
+	display: grid;
+	place-items: center;
+	font: 700 1.625rem var(--title);
+	letter-spacing: 0.08em;
+	color: var(--gold);
+	background: color-mix(in srgb, var(--night-deep) 88%, transparent);
+	border: 2px dashed var(--gold);
+	border-radius: var(--radius);
+	pointer-events: none;
+}
+
+dialog {
+	box-sizing: border-box;
+	width: min(100% - 32px, 480px);
+	border: 0;
+	text-align: center;
+}
+
+dialog::backdrop { background: color-mix(in srgb, black 62%, transparent); }
+dialog .actions { justify-content: center; margin-bottom: 0; }
+
+/* --- The text on the sky --- */
+
+.notes { margin-bottom: 64px; }
+
+.notes h2 {
+	margin-bottom: 24px;
+	font-weight: 600;
+	font-size: 1.625rem;
+	letter-spacing: 0.08em;
+	text-align: center;
+	color: var(--gold);
+}
+
+.notes h3 {
+	margin-bottom: 8px;
+	font-weight: 600;
+	font-size: 1.0625rem;
+	letter-spacing: 0.06em;
+	color: var(--gold);
+}
+
+.steps {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(208px, 1fr));
+	gap: 32px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: step;
+}
+
+.steps li { counter-increment: step; }
+
+.steps li::before {
+	content: counter(step);
+	display: block;
+	margin-bottom: 8px;
+	font: 700 2.5rem/1 var(--title);
+	color: var(--gold);
+}
+
+.columns {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(288px, 1fr));
+	gap: 32px 64px;
+}
+
+.plain {
+	padding: 0;
+	list-style: none;
+}
+
+.plain li { margin-bottom: 8px; padding-left: 24px; text-indent: -24px; }
+.plain li::before { content: "\2767"; content: "\2767" / ""; display: inline-block; width: 24px; text-indent: 0; color: var(--gold); }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 16px 8px 0; text-align: left; vertical-align: baseline; border-bottom: 1px solid color-mix(in srgb, var(--parchment) 22%, transparent); }
+th { width: 45%; font-weight: 500; color: var(--pale); }
+
+kbd {
+	display: inline-block;
+	min-width: 16px;
+	padding: 0 8px;
+	font: 600 0.8125rem/1.7 var(--title);
+	letter-spacing: 0.04em;
+	text-align: center;
+	border: 1px solid var(--pale);
+	border-radius: var(--radius);
+}
+
+/* --- Saves and options --- */
+
+.desk { margin-bottom: 64px; }
+.desk .columns { text-align: left; }
+.desk .actions { margin: 16px 0; }
+
+fieldset {
+	padding: 0;
+	border: 0;
+}
+
+legend {
+	padding: 0;
+	margin-bottom: 8px;
+	font-weight: 600;
+}
+
+.option {
+	display: flex;
+	gap: 8px;
+	align-items: baseline;
+	margin-bottom: 8px;
+}
+
+.save-list {
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid var(--rule);
+}
+
+.save-list li { padding: 8px 0; border-bottom: 1px solid var(--rule); }
+
+footer {
+	padding: 32px 0 96px;
+	font-size: 1rem;
+	color: var(--pale);
+	border-top: 1px solid color-mix(in srgb, var(--parchment) 22%, transparent);
+}
+
+footer p { max-width: 46em; }
+
+@media (max-width: 560px) {
+	body { font-size: 1.0625rem; }
+	.masthead { padding-top: 32px; }
+	.actions .button { width: 100%; }
+}

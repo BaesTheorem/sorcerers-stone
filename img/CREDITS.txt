@@ -1,0 +1,19 @@
+Pictures of this site
+
+moon.webp
+    "Full Moon", NASA/Goddard Space Flight Center Scientific Visualization Studio.
+    NASA image library, id GSFC_20171208_Archive_e001861:
+    https://images.nasa.gov/details/GSFC_20171208_Archive_e001861
+    NASA content generally is not subject to copyright in the United States
+    (https://www.nasa.gov/nasa-brand-center/images-and-media/). NASA does not
+    endorse this site. Changes: cut to the disc of the Moon, made smaller.
+
+paper.webp
+    Created using Paper 003 from ambientCG.com, licensed under the Creative
+    Commons CC0 1.0 Universal License. https://ambientcg.com/view?id=Paper003
+    Changes: color map only, made lighter, more contrast, made smaller.
+
+The icons (icons/icon-192.png, icons/icon-512.png, icons/icon-maskable-512.png)
+use the same picture of the Moon.
+
+The site holds no picture, sound or text of the game.
