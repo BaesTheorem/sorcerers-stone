@@ -13,8 +13,10 @@
 //   asks for it on the start page. A game that runs keeps its engine.
 // - Other sites of the same web address have caches too. This worker touches
 //   only the caches whose names start with its own prefix.
+// - A different site of the same web address can remove the cache of this one.
+//   The page asks at each visit, and the worker gets the files that are gone.
 
-const BUILD = "a2661e50687f";
+const BUILD = "f624789fa604";
 const PREFIX = "se-web-";
 const CACHE = PREFIX + BUILD;
 // [[path from the folder of the site, SHA-256 in hexadecimal], ...]. "./" is the page.
@@ -89,11 +91,11 @@ const FILES = [
 	],
 	[
 		"js/app.js",
-		"2fb0ea2a3ddd2cc94551bae7d2d8f16d72d8e6257db856c3969c6faeaff52b3f"
+		"b8b34108a9ab571efadb7286d57329646cee35bf69d1f03adb6a8b858bc9d178"
 	],
 	[
 		"js/build.js",
-		"9dbccbcdfc37b37ad85fbfd6dc7e3487c422b01d2059b62f1c02035e424c760b"
+		"4e5e0352a176eec0fd23834137b76f9448002fd356550eda67d1492a00446278"
 	],
 	[
 		"js/disc.js",
@@ -180,19 +182,42 @@ async function fetchChecked(path, hash) {
 	throw new Error(path + ": " + problem);
 }
 
+// The files of the build that the cache cannot give
+async function missing(cache) {
+	const found = await Promise.all(FILES.map(([path]) => cache.match(new URL(path, ROOT))));
+	return FILES.filter((item, index) => !found[index]);
+}
+
+// Gets each file of the build that the cache does not have. The files go into
+// the cache only when all of them came with the right hash. A repair that
+// stops thus leaves the cache as it was, and the page never gets some files
+// from the cache and the others from a later build on the host.
+async function fill() {
+	const cache = await caches.open(CACHE);
+	const queue = await missing(cache);
+	if (!queue.length) return;
+	const got = [];
+	// Four at a time: the engine is large, the other files are small
+	const worker = async () => {
+		for (let item = queue.shift(); item; item = queue.shift()) {
+			const [path, hash] = item;
+			got.push([new URL(path, ROOT), await fetchChecked(path, hash)]);
+		}
+	};
+	await Promise.all([worker(), worker(), worker(), worker()]);
+	for (const [url, response] of got) await cache.put(url, response);
+	// A put can end with no error in a browser that then keeps nothing. The
+	// WebKit of Playwright 1.60 did that for a profile on the disk.
+	if ((await missing(cache)).length) throw new Error("the cache did not keep the files");
+}
+
+// One repair at a time, for the pages that ask together
+let repair = null;
+
 self.addEventListener("install", (event) => {
 	event.waitUntil((async () => {
-		const cache = await caches.open(CACHE);
 		try {
-			// Four at a time: the engine is large, the other files are small
-			const queue = [...FILES];
-			const worker = async () => {
-				for (let item = queue.shift(); item; item = queue.shift()) {
-					const [path, hash] = item;
-					await cache.put(new URL(path, ROOT), await fetchChecked(path, hash));
-				}
-			};
-			await Promise.all([worker(), worker(), worker(), worker()]);
+			await fill();
 		} catch (error) {
 			// Half a build is no build. The next visit tries again.
 			await caches.delete(CACHE);
@@ -213,6 +238,14 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("message", (event) => {
 	if (event.data === "activate") self.skipWaiting();
+	// The answer is true when the cache has each file of the build
+	if (event.data === "check" && event.ports[0]) {
+		const port = event.ports[0];
+		event.waitUntil((async () => {
+			if (!repair) repair = fill().finally(() => { repair = null; });
+			port.postMessage(await repair.then(() => true, () => false));
+		})());
+	}
 });
 
 self.addEventListener("fetch", (event) => {

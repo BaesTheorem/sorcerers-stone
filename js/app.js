@@ -628,10 +628,21 @@ export class App extends EventTarget {
 				if (worker) worker.addEventListener("statechange", check);
 			});
 			check();
-			navigator.serviceWorker.ready.then(() => this.#set({ offline: true }));
+			navigator.serviceWorker.ready.then((ready) => this.#checkCache(ready.active));
 		} catch (error) {
 			console.warn("No service worker:", error);
 		}
+	}
+
+	// The page opens without a network only while the cache of the worker has
+	// each file of the build. A different site of the same web address can
+	// remove that cache, so the page asks at each visit. The worker then gets
+	// the files that are gone, and answers when the cache is complete.
+	#checkCache(worker) {
+		if (!worker) return;
+		const channel = new MessageChannel();
+		channel.port1.onmessage = (event) => this.#set({ offline: event.data === true });
+		worker.postMessage("check", [channel.port2]);
 	}
 
 	// Starts the new version of the site. Not while the game runs.
