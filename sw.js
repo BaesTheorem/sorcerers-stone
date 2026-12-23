@@ -16,7 +16,7 @@
 // - A different site of the same web address can remove the cache of this one.
 //   The page asks at each visit, and the worker gets the files that are gone.
 
-const BUILD = "f624789fa604";
+const BUILD = "37f3876ca7cb";
 const PREFIX = "se-web-";
 const CACHE = PREFIX + BUILD;
 // [[path from the folder of the site, SHA-256 in hexadecimal], ...]. "./" is the page.
@@ -27,7 +27,7 @@ const FILES = [
 	],
 	[
 		"config/system.ini",
-		"f63243636cdc83f278d5e617ebf63fa9832ad8984c237cc953f662342f73f593"
+		"6a54525e56d2e3ec669866751cbdd66a2c135f353ec951c3a3178f0f2f2e5505"
 	],
 	[
 		"css/site.css",
@@ -35,11 +35,11 @@ const FILES = [
 	],
 	[
 		"engine/SurrealEngine.js",
-		"bbf695e0507530821e9644da87d9d6147c2e16c7bc18bc1044c9bd628af24b92"
+		"c3416f2220a27b145650081c2b1472d526fdfd15efe20c02868fc55c4a6438dd"
 	],
 	[
 		"engine/SurrealEngine.wasm",
-		"07f604b5e2f212412773a5b8af82f5db37517d33e1f81be409966c619c5da32b"
+		"63a0aff702d3babfde47cbff0edfc3ab64083bc835030964ff76d236e8fc13d1"
 	],
 	[
 		"fonts/CREDITS.txt",
@@ -91,11 +91,11 @@ const FILES = [
 	],
 	[
 		"js/app.js",
-		"b8b34108a9ab571efadb7286d57329646cee35bf69d1f03adb6a8b858bc9d178"
+		"e46372df5c7adc1a80161a60f43b9a24c8c1cfbbe2346bb5f1dc2e6d14f013f2"
 	],
 	[
 		"js/build.js",
-		"4e5e0352a176eec0fd23834137b76f9448002fd356550eda67d1492a00446278"
+		"59957959230de240d020d32c3e0c6eb320abe9b75cf82de295c20cdc98b6c09c"
 	],
 	[
 		"js/disc.js",

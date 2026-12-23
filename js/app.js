@@ -28,7 +28,7 @@ export const TESTED_RELEASES = ["HARRY_POTTER_US_3010"];
 
 // Increase this number when a new version of config/system.ini must replace the
 // game options that a visitor has from an earlier version. The saves stay.
-const CONFIG_VERSION = 1;
+const CONFIG_VERSION = 2;
 
 const DEFAULT_SETTINGS = { graphics: "auto", keys: "wasd", keepDisc: true, showFps: false };
 const CHOICES = { graphics: ["auto", "fast", "best"], keys: ["wasd", "retail"] };
@@ -370,7 +370,9 @@ export class App extends EventTarget {
 		const [gameOptions, keyBindings] = ["SE-HP.ini", "SE-User.ini"];
 		const version = memory.get("configVersion");
 		if (version !== CONFIG_VERSION) {
-			if (typeof version === "number") {
+			// A number is from an earlier version of the page. The file is in the store
+			// after the game stopped one time, or after a change on its options page.
+			if (typeof version === "number" && await this.store.read(SETTINGS, gameOptions)) {
 				await this.store.remove(SETTINGS, gameOptions);
 				this.#notice("info", "This version of the page has new defaults for the game options. The options that you set in the game are back at their defaults. The saves did not change.");
 			}
